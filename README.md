@@ -4,7 +4,7 @@
   # UM Skills — 工程技能链路库
 
   <p align="center">
-    <strong>多环境（DSH / OpenCode / Codex）可路由的工程技能链路库</strong><br>
+    <strong>任意宿主能力自探测（已实测 DSH / OpenCode / Codex）的工程技能链路库</strong><br>
     规划 → 提交 → 发布，任意阶段可插入审查
   </p>
 
@@ -34,7 +34,7 @@
 - [✨ 简介](#-简介)
 - [🚀 快速开始](#-快速开始)
 - [🧩 技能一览](#-技能一览)
-- [🏗️ 架构简述](#️-架构简述)
+- [🏗️ 架构简述](#-架构简述)
 - [📁 项目记忆](#-项目记忆)
 - [📚 详细设计](#-详细设计)
 - [🤝 支持项目](#-支持项目)
@@ -54,7 +54,7 @@
 | 审查 ↔ | **umreview** | 核磁共振式五轴审查 + 安全审计 + 测试覆盖 + 清洁 |
 | 分析 ↕ | **uma** | 只读项目分析讲解：结构/链路/引用点/重构利弊/跨语言启发，不写代码 |
 
-五者组成完整工程链路（其中 uma 为独立只读分析，任意阶段可用），支持 **DSH**（DeepSeek Harness）、**OpenCode**、**Codex** 三大 AI Agent 环境，自动路由工具与能力。
+五者组成完整工程链路（其中 uma 为独立只读分析，任意阶段可用）。适配任意 AI Agent 宿主（已实测 **DSH**、**OpenCode**、**Codex**）：能力从上下文头与工具环境实测得到，原生优先，不再维护平台工具清单。
 
 > 💡 **设计理念**：软件是生命体，而非一次性修改。抽象来自真实变化（Evolution First）。每一层都不吞并其他层的内容，subagent 只携带自己链路的 reference。
 
@@ -69,14 +69,21 @@ npx skills add unforgetmemory/um-skills
 ```
 
 > 伞形单技能：唯一技能目录 `skills/um/` 内含入口路由、五个专业分册与
-> references / adapters 唯一副本——单一事实源、零复制零漂移，安装即所得
+> references 唯一副本——单一事实源、零复制零漂移，安装即所得
 > （[ADR-003](docs/adr/ADR-003-umbrella-single-skill.md)）。
 
 ### 部署到 DSH
 
 ```bash
-cp -r skills/um ~/.agents/skills/
+cp -r skills/um ~/.agents/skills/          # user 根（rank 500）
+# 或部署到项目内：<项目根>/.dsh/skills（rank 100）/ <项目根>/.agents/skills（rank 200）
 ```
+
+> 技能根按 rank 小者优先：`<项目根>/.dsh/skills` › `<项目根>/.agents/skills` ›
+> preset `customSkillDirs` › `$DSH_HOME/skills` › `~/.agents/skills`。
+> 新增 / 改名 / 删除技能由 watcher 自动刷新（无需重启），正文改动下次加载即生效。
+> 部署后验证：`skill um` 能加载成功；报 unknown 说明当前 profile 的 preset 未扫到该根
+> （见 [ARCHITECTURE.md](ARCHITECTURE.md)「路径约定」与「能力自探测」）。
 
 ### 部署到 OpenCode
 
@@ -105,7 +112,7 @@ cp -r skills/um ~/.opencode/skills/
 
 | Skill | 专业 | 一句话 | 详细文档 |
 |-------|------|--------|----------|
-| [**umpp**](skills/um/professions/umpp.md) |📐 规划 | 复杂多步工程任务的结构化调查与架构优先执行 | [路由表](skills/um/professions/umpp.md)|
+| [**umpp**](skills/um/professions/umpp.md) | 📐 规划 | 复杂多步工程任务的结构化调查与架构优先执行 | [路由表](skills/um/professions/umpp.md) |
 | [**umcommit**](skills/um/professions/umcommit.md) | ✅ 提交 | CHANGELOG + 审计提交 + 推送（一次决策面板，版本智能适配） | [路由表](skills/um/professions/umcommit.md) |
 | [**umrelease**](skills/um/professions/umrelease.md) | 🚀 发布 | CI dry-run 门禁 → Release Notes → SemVer/CalVer tag → gh 发布 | [路由表](skills/um/professions/umrelease.md) |
 | [**umreview**](skills/um/professions/umreview.md) | 🔍 审查 | 核磁共振式五轴审查 + 安全/gitignore/测试/清洁，不提交不推送 | [路由表](skills/um/professions/umreview.md) |
@@ -123,31 +130,27 @@ uma（只读分析）── 独立于链路，任意阶段可插入
 
 ## 🏗️ 架构简述
 
-项目采用 **四层架构**，实现分层下探、按需取用：
+项目采用 **三层架构**，实现分层下探、按需取用：
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │  L0  基础约束层                                              │
-│  um/references/ (6 个文件)                                   │
-│  元约束 · 环境路由 · 上下文自适应 · 决策面板 · Subagent 编排 · 项目记忆 │
+│  um/references/ (7 个文件)                                   │
+│  元约束 · 禁令门禁 · 能力自探测 · 上下文自适应 · 决策面板 · Subagent 编排 · 项目记忆 │
 ├─────────────────────────────────────────────────────────────┤
 │  L1  专业编排层                                              │
 │  入口 SKILL.md + professions/ 五分册路由表                    │
 │  umpp · umcommit · umrelease · umreview · uma               │
 ├─────────────────────────────────────────────────────────────┤
 │  L2  流程规则层                                              │
-│  um/references/ (30 个细分文件)                              │
+│  um/references/ (29 个细分文件)                              │
 │  每文件 = 一个可独立委派子任务边界                              │
-├─────────────────────────────────────────────────────────────┤
-│  L3  环境工具层                                              │
-│  um/adapters/{dsh,opencode,codex}/{tools,capabilities}.md   │
-│  平台工具映射与能力档案，会话内读一次                            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ### 关键机制
 
-- **环境路由** — 三阶成本递增：system prompt 特征 → 工具签名 → 询问 + 记忆
+- **能力自探测** — 上下文头 → 宿主指纹 → 槽位映射 → 缺口探测；原生优先，宿主识别不出时全面探索 + 单问一次后复探（[ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md)）
 - **决策面板** — 一次多问 GUI 弹窗，版本选项智能适配（SemVer/CalVer）
 - **波次迭代** — 步骤完整性优先，容量不足唯一降级 = 波切更细，绝不删步骤
 - **Subagent 编排** — 决策树分派，只带自己链路的 reference
@@ -168,7 +171,7 @@ uma（只读分析）── 独立于链路，任意阶段可插入
 ├── constraints/          入库（团队共享）
 │   ├── hardcode-index.md 硬编码语义索引（升级版本不漏硬编码）
 │   └── project-rules.md  项目规范
-├── memory/               不 sync（*.local.md：环境识别/决策草稿/陷阱）
+├── memory/               不 sync（*.local.md：能力档案/决策草稿/陷阱）
 │   └── uma/              uma 分析缓存（区域 wiki 页 + index + locks，gitRef 变更感知刷新）
 ```
 
@@ -181,13 +184,14 @@ uma（只读分析）── 独立于链路，任意阶段可插入
 
 | 文档 | 内容 |
 |------|------|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | 四层架构、环境路由、决策面板、波次迭代、Token 账本、维护指南 |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | 三层架构、能力自探测、决策面板、波次迭代、Token 账本、维护指南 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本变更记录 |
-| [umpp/SKILL.md](skills/um/professions/umpp.md) |规划专业路由表 |
-| [umcommit/SKILL.md](skills/um/professions/umcommit.md) | 提交专业路由表 |
-| [umrelease/SKILL.md](skills/um/professions/umrelease.md) | 发布专业路由表 |
-| [umreview/SKILL.md](skills/um/professions/umreview.md) | 审查专业路由表 |
-| [uma/SKILL.md](skills/um/professions/uma.md) | 分析专业路由表 |
+| [umpp 路由表](skills/um/professions/umpp.md) | 规划专业路由表 |
+| [umcommit 路由表](skills/um/professions/umcommit.md) | 提交专业路由表 |
+| [umrelease 路由表](skills/um/professions/umrelease.md) | 发布专业路由表 |
+| [umreview 路由表](skills/um/professions/umreview.md) | 审查专业路由表 |
+| [uma 路由表](skills/um/professions/uma.md) | 分析专业路由表 |
+| [scripts/check-consistency.mjs](scripts/check-consistency.mjs) | 仓库自检（零依赖）：链接+锚点 / 表格 / 围栏 / 禁词 / 版本 / Token 账本 / 树常量 / 部署副本 |
 
 ---
 

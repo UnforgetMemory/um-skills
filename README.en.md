@@ -4,7 +4,7 @@
   # UM Skills — Engineering Skill Chain Library
 
   <p align="center">
-    <strong>Multi-environment (DSH / OpenCode / Codex) routable engineering skill chain library</strong><br>
+    <strong>Any-host capability discovery (verified on DSH / OpenCode / Codex) engineering skill chain library</strong><br>
     Plan → Commit → Release, with Review insertable at any stage
   </p>
 
@@ -34,7 +34,7 @@
 - [✨ Introduction](#-introduction)
 - [🚀 Quick Start](#-quick-start)
 - [🧩 Skills Overview](#-skills-overview)
-- [🏗️ Architecture](#️-architecture)
+- [🏗️ Architecture](#-architecture)
 - [📁 Project Memory](#-project-memory)
 - [📚 Detailed Design](#-detailed-design)
 - [🤝 Support the Project](#-support-the-project)
@@ -54,7 +54,7 @@
 | Review ↔ | **umreview** | MRI-style five-axis code review + security audit + test coverage + cleanup |
 | Analyze ↕ | **uma** | Read-only project analysis & explanation: structure, chains, reference points, refactor trade-offs, cross-language idioms |
 
-Five professions form a complete engineering pipeline (with **uma** as an independent read-only lane usable at any stage), supporting **DSH** (DeepSeek Harness), **OpenCode**, and **Codex** AI Agent environments with automatic tool and capability routing.
+Five professions form a complete engineering pipeline (with **uma** as an independent read-only lane usable at any stage). Works on any AI Agent host (verified on **DSH**, **OpenCode**, **Codex**): capabilities are discovered from the context header and tool environment at runtime, native-first, with no per-platform tool inventory.
 
 > 💡 **Design Philosophy**: Software is a living organism, not a one-time modification. Abstraction emerges from real change (Evolution First). No layer absorbs the content of another; each subagent carries only its own chain's references.
 
@@ -69,15 +69,23 @@ npx skills add unforgetmemory/um-skills
 ```
 
 > Umbrella single skill: the only skill directory `skills/um/` embeds the entry
-> router, five profession route tables, and the single copies of
-> references / adapters — one source of truth, zero duplication, install as-is
+> router, five profession route tables, and the single copy of
+> references — one source of truth, zero duplication, install as-is
 > ([ADR-003](docs/adr/ADR-003-umbrella-single-skill.md)).
 
 ### Deploy to DSH
 
 ```bash
-cp -r skills/um ~/.agents/skills/
+cp -r skills/um ~/.agents/skills/          # user root (rank 500)
+# or inside a project: <project>/.dsh/skills (rank 100) / <project>/.agents/skills (rank 200)
 ```
+
+> Roots are scanned in ascending rank: `<project>/.dsh/skills` › `<project>/.agents/skills` ›
+> preset `customSkillDirs` › `$DSH_HOME/skills` › `~/.agents/skills`.
+> Added / renamed / deleted skills are picked up by the watcher without a restart, and body
+> edits apply on the next load. Verify after deploying: `skill um` loads successfully; an
+> `unknown` error means the current profile's preset does not scan that root
+> (see [ARCHITECTURE.md](ARCHITECTURE.md) sections "路径约定" and "能力自探测").
 
 ### Deploy to OpenCode
 
@@ -125,32 +133,29 @@ uma (read-only Analysis) ── independent lane, insertable at any stage
 
 ## 🏗️ Architecture
 
-The project uses a **four-layer architecture** for progressive disclosure and on-demand loading:
+The project uses a **three-layer architecture** for progressive disclosure and on-demand loading:
 
 ```
 ┌───────────────────────────────────────────────────────────────┐
 │  L0  Base Constraints Layer                                   │
-│  um/references/ (6 files)                                     │
-│  Meta-constraints · Environment Routing · Context Adaptation  │
-│  Decision Panel · Subagent Orchestration · Project Memory     │
+│  um/references/ (7 files)                                     │
+│  Meta-constraints · Prohibitions/Gates · Capability Discovery │
+│  Context Adaptation · Decision Panel · Subagent Orchestration │
+│  Project Memory                                               │
 ├───────────────────────────────────────────────────────────────┤
 │  L1  Skill Orchestration Layer                                │
 │  Entry SKILL.md + professions/ five router tables             │
 │  umpp · umcommit · umrelease · umreview · uma                │
 ├───────────────────────────────────────────────────────────────┤
 │  L2  Process Rules Layer                                      │
-│  um/references/ (30 granular files)                           │
+│  um/references/ (29 granular files)                           │
 │  Each file = one independently delegatable task boundary      │
-├───────────────────────────────────────────────────────────────┤
-│  L3  Environment Tool Layer                                   │
-│  um/adapters/{dsh,opencode,codex}/{tools,capabilities}.md     │
-│  Platform tool mappings and capability profiles               │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 ### Key Mechanisms
 
-- **Environment Routing** — Three-tier cost-increasing: system prompt features → tool signatures → ask + persist
+- **Capability Discovery** — Context header → host fingerprint → slot mapping → gap probing; native-first, and when the host is unknown: full exploration + one question + re-probe ([ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md))
 - **Decision Panel** — Multi-question GUI dialog in one pass, version options auto-adapt (SemVer/CalVer)
 - **Wave Iteration** — Step completeness first; the only degradation when capacity is low is finer waves, never skipping steps
 - **Subagent Orchestration** — Decision tree dispatch, each subagent carries only its own chain's references
@@ -171,7 +176,7 @@ Each project root can have a `.um.agents/` directory for persisting engineering 
 ├── constraints/          Checked in (team shared)
 │   ├── hardcode-index.md Hardcoded semantic index (never miss a version bump)
 │   └── project-rules.md  Project-specific rules
-├── memory/               Not synced (*.local.md: env detection, decision drafts, traps)
+├── memory/               Not synced (*.local.md: capability profile, decision drafts, traps)
 │   └── uma/              uma analysis cache (region wiki pages + index + locks, gitRef change-aware refresh)
 ```
 
@@ -184,13 +189,14 @@ Each project root can have a `.um.agents/` directory for persisting engineering 
 
 | Document | Content |
 |----------|---------|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Four-layer architecture, environment routing, decision panel, wave iteration, token budget, maintenance guide |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Three-layer architecture, capability discovery, decision panel, wave iteration, token budget, maintenance guide |
 | [CHANGELOG.md](CHANGELOG.md) | Version history |
-| [umpp/SKILL.md](skills/um/professions/umpp.md) | Planning skill router |
-| [umcommit/SKILL.md](skills/um/professions/umcommit.md) | Commit skill router |
-| [umrelease/SKILL.md](skills/um/professions/umrelease.md) | Release skill router |
-| [umreview/SKILL.md](skills/um/professions/umreview.md) | Review skill router |
-| [uma/SKILL.md](skills/um/professions/uma.md) | Analysis skill router |
+| [umpp router](skills/um/professions/umpp.md) | Planning skill router |
+| [umcommit router](skills/um/professions/umcommit.md) | Commit skill router |
+| [umrelease router](skills/um/professions/umrelease.md) | Release skill router |
+| [umreview router](skills/um/professions/umreview.md) | Review skill router |
+| [uma router](skills/um/professions/uma.md) | Analysis skill router |
+| [scripts/check-consistency.mjs](scripts/check-consistency.mjs) | Repo self-check (zero deps): links + anchors / tables / fences / banned words / version / token ledger / tree constants / deploy copy |
 
 ---
 

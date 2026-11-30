@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-11-30
+
+### Added
+
+- **能力自探测协议（[ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md)）**：新增 `references/capability-discovery.md`，取代「环境路由 + 平台适配层」——五条原则（原生优先 / 探测优先于清单 / 证据三态 / 挖潜只发现不动手 / 一次判全局）；侦察四步（上下文头 → 宿主指纹 → 槽位映射 → 缺口探测，含触发条件与 S4 分支）；17 个能力槽位矩阵（判定线索 → 原生优先 → 缺失兜底，含技能加载/规模编排/扩展管理）；宿主无关探测动作（含候选枚举与技能根优先级）；宿主未知流程（全面探索 → 单问用户 → 按名复探 → 终止条件 → 最小通用集）；会话能力档案（证据三态 + 限制三值）与失效条件；已知宿主识别指纹表（只记识别证据与复探切入点，不记能力清单）
+- **能力档案记忆位**：`.um.agents/memory/capability-profile.local.md`（可选落盘，不 sync）
+- **规则库自检脚本**：`scripts/check-consistency.mjs`（零依赖，不随技能安装）——8 项检查：相对链接 + 锚点、表格列数、代码围栏、禁词（平台专有工具名/旧层名/矛盾确认措辞）、版本三处同值、Token 账本与实测比对、树常量（42 文件 / L0=7 / L2=29）、部署副本逐字漂移；`node scripts/check-consistency.mjs` exit 0 = 全绿
+- **自检脚本硬化**：字符数按 LF 归一化口径统计（与工作区行尾无关）、符号链接跳过（防环）、缺失输入降级为 `FAIL inputs` 而非崩溃、锚点 slug 支持标题内链接/强调；负向用例 9/9 验证（基线绿 + 8 类故障可检出）
+
+### Changed
+
+- 入口与五分册前置路由：`read references/environment-routing.md → adapters/<env>/tools.md` 改为 `read references/capability-discovery.md`（会话内一次建立能力档案，原生优先）
+- 确认通道去平台化：`prohibitions.md` 人工确认协议改按能力档案「交互确认」槽位选择（有结构化提问工具就用，无则文本编号选项）
+- 团队编排与下探分派：`subagent-orchestration.md` 指向「团队与任务板」槽位实测，subagent 携带能力档案摘要替代 adapter；补「持久团队须用户显式要求」「并行写域不重叠」纪律
+- 架构由四层收敛为三层（L0 规则 / L1 编排 / L2 流程）；README / README.en / ARCHITECTURE 同步为「任意宿主能力自探测」，ARCHITECTURE「环境适配基线」改为「历史证据（2026-09-30 复核，v0.5.1 后未发布）」，不再维护平台事实基线
+- 项目规范：禁止新增平台适配层与平台工具清单；宿主识别指纹仅限 `capability-discovery.md` §6
+- **ADR 状态链补注**：ADR-003 的部署/布局面与 ADR-004 的 L0/L3 引用标注被 ADR-006 取代（历史正文保持不可变）
+- **记忆域门禁澄清**：`project-memory.md` 明确记忆域写入（`memory/`、`memory/uma/`）按 D1 覆盖写执行，不适用门禁 E 的源码判定
+- **规则措辞去平台化**：`artifact-routing.md` 新增 `.<tool>/` 工具运行时目录豁免；路由表「环境命令 / 环境工具」统一为「命令 / 原生工具」
+- **全仓审查（umreview all）修复**：六组并行审查（78 条发现 / 45 项必须修复 / 3 项 Critical）全部收口——
+  - 门禁重构：B/C 仅在 commit/push/release 前生效；D 只管 root 与工作区边界；E 独占「无版本保护」并走 E 决策流；删除「任一门禁失败 → 是否继续」的一刀切绕过
+  - 确认通道：prohibitions #2/#6 与 decision-panel 统一为「确认通道返回 = 唯一有效确认（结构化面板优先，无则文本编号）」
+  - 规则库验证：`testing-strategy.md` 新增「规则库 / 文档类变更验证」五检；`review-axes.md` 新增「规则文档轴」；`review-test-coverage.md` 补无测试基础设施 N/A 分支；umpp/umcommit/umreview/umrelease 门禁补「无构建体系 → N/A + 静态校验」
+  - 安全审计：删除 `:!*.md` 文档排除（纯文档仓库不再漏扫）、内部路径曝光仅限对外发布物、Critical/High 豁免须面板确认并留痕
+  - 审查宪章：规则文档「引用图溯源」与重审范围/终止判据、输出格式统一为 severity + 四要素、分层约束改为项目声明
+  - 版本/发布/CI：版本源补「最近 git tag」第 7 级、CalVer 点号链（禁 `+`）、tag 正则单一来源、发布前先 push tag、CI 工具缺失三分支与统一输出字段、命令约定（POSIX 示例 + Windows 等价原生命令）
+  - 记忆与产物：记忆格式统一 `pattern|action|date|note` + 文件头时间戳；`.<tool>/` 豁免限定 runtime/config 且必须已 gitignore
+  - 架构与文档：store 不再直连 provider、Provider 改「外部服务集成层」、测试金字塔单调化、ADR 模板补日期与 Supersedes、README TOC 锚点与链接标签修正、Token 账本按字符实测重算
+
+### Removed
+
+- `skills/um/adapters/{dsh,opencode,codex}/{tools,capabilities}.md`（6 份静态平台清单，归档至 `docs/archive/adapters/`，含未提交的 DSH 实测更新）
+- `skills/um/references/environment-routing.md`（三阶环境路由）
+
+### Fixed
+
+- 消除「清单过期 → 调不存在的工具」结构性风险（2026-09-30 复核已记录 5 条旧断言失效）
+
 ## [0.5.1] - 2026-09-08
 
 ### Added
