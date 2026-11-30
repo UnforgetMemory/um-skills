@@ -28,6 +28,8 @@ const STALE_ALLOW = [
   { file: 'capability-discovery.md', pattern: /adapters\/|environment-routing/ },
   { file: 'version-tag.md', pattern: /\+HHMM/ },
   { file: 'ARCHITECTURE.md', pattern: /adapters\/|interrupt_agent|外部适配/ },
+  { file: 'README.md', pattern: /删除|归档/ },
+  { file: 'README.en.md', pattern: /removed|archived|delete/i },
 ];
 const STALE = [
   ['platform adapter dir', /adapters\//],
@@ -157,8 +159,12 @@ missingInputs.length
 const version = (safeRead(VERSION_FILE) ?? '').trim();
 const changelogTop = (safeRead(CHANGELOG_FILE) ?? '').match(/^## \[(\d+\.\d+\.\d+)\]/m)?.[1];
 const indexVersion = (safeRead(INDEX_FILE) ?? '').match(/\|\s*技能库版本\s*\|\s*([\d.]+)\s*\|/)?.[1];
-if (version && version === changelogTop && version === indexVersion) pass('version triple', version);
-else fail('version triple', `VERSION=${version} CHANGELOG=${changelogTop} index=${indexVersion}`);
+const badgeVersions = ['README.md', 'README.en.md']
+  .map((f) => (safeRead(join(ROOT, f)) ?? '').match(/badge\/version-(\d+\.\d+\.\d+)/)?.[1])
+  .filter(Boolean);
+const versionSurfaces = [version, changelogTop, indexVersion, ...badgeVersions];
+if (version && versionSurfaces.every((v) => v === version)) pass('version surfaces', `${version} (${versionSurfaces.length} surfaces)`);
+else fail('version surfaces', `VERSION=${version} CHANGELOG=${changelogTop} index=${indexVersion} badges=${badgeVersions.join('/') || 'none'}`);
 
 // 5. token ledger vs measured
 const l0Total = L0.reduce((n, f) => n + chars(join(REFS, f)), 0);

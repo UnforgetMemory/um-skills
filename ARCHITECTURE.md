@@ -162,7 +162,7 @@ um-skills/
 
 | 变更 | 位置 |
 |------|------|
-| 改完规则/文档（提交前必做） | 仓库根执行 `node scripts/check-consistency.mjs`（Node ≥ 20.11）：链接+锚点 / 表格列数 / 围栏成对 / 禁词 / 版本三处同值 / Token 账本 / 树常量 / 部署副本漂移，全绿（exit 0）才算完成 |
+| 改完规则/文档（提交前必做） | 仓库根执行 `node scripts/check-consistency.mjs`（Node ≥ 20.11）：链接+锚点 / 表格列数 / 围栏成对 / 禁词 / 版本同值（VERSION / CHANGELOG / 索引 / README 徽章）/ Token 账本 / 树常量 / 部署副本漂移，全绿（exit 0）才算完成 |
 | 能力探测协议（槽位 / 探测动作 / 未知宿主流程） | 只改 `skills/um/references/capability-discovery.md` |
 | 新增宿主 | 只在 `capability-discovery.md` §6 识别指纹表加一行（识别证据 + 复探切入点），禁止补工具清单 |
 | 发现规则里出现平台工具清单（含 professions / SKILL.md） | 删除清单，改写成 §2 能力槽位与兜底；清单必过期 |
