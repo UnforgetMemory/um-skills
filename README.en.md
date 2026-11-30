@@ -22,8 +22,8 @@
     <a href="https://ko-fi.com/unforgetmemory">
       <img src="https://img.shields.io/badge/☕%20ko--fi-Support%20Project-FF5E5B?style=flat-square" alt="Ko-fi">
     </a>
-    <img src="https://img.shields.io/badge/status-stable-4ecdc4?style=flat-square" alt="Status: Stable">
-    <img src="https://img.shields.io/badge/env-dsh%20%7C%20opencode%20%7C%20codex-45b7d1?style=flat-square" alt="Environments">
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.6.0-4ecdc4?style=flat-square" alt="Version 0.6.0"></a>
+    <img src="https://img.shields.io/badge/hosts-any-45b7d1?style=flat-square" alt="Any agent host">
   </p>
 </div>
 
@@ -35,7 +35,10 @@
 - [🚀 Quick Start](#-quick-start)
 - [🧩 Skills Overview](#-skills-overview)
 - [🏗️ Architecture](#-architecture)
+- [🧠 Capability Discovery](#-capability-discovery)
 - [📁 Project Memory](#-project-memory)
+- [🛠️ Development & Self-Check](#-development-self-check)
+- [🔄 Upgrade Notes](#-upgrade-notes)
 - [📚 Detailed Design](#-detailed-design)
 - [🤝 Support the Project](#-support-the-project)
 - [📄 License](#-license)
@@ -167,6 +170,24 @@ The project uses a **three-layer architecture** for progressive disclosure and o
 
 ---
 
+## 🧠 Capability Discovery
+
+Since v0.6.0 the library ships no per-platform tool inventory: the tool surface is a runtime product of profile bundles × agent presets, so static lists go stale ([ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md)). Every session discovers capabilities in four steps:
+
+1. **Context header** (zero cost): tool list and descriptions, skill directories, MCP/plugin notes, time block, permission and approval statements, delivery channel
+2. **Host fingerprint**: environment-variable prefixes, config directories, entry `--version` / `--help`
+3. **Slot mapping**: map observed tools to 17 capability slots — read · write · search · exec · background jobs · confirmation · plan & checklist · skill loading · subagent · large-scale orchestration · team & task board · persistent memory · network · code intelligence · context compaction · deliverable presentation · extension management
+4. **Gap probing**: an empty slot the task needs → probe in one batch; unknown host → full exploration → ask once (dsh / opencode / codex / zcode / qoder / other) → re-probe by name → minimal common set
+
+Rules:
+
+- **Evidence states**: each slot is `verified / unverified / none`; verified means at least one successful call — never treat "listed" as "usable"
+- **Native first**: never emulate an existing native tool with shell (`cat` instead of read, `sed` instead of edit, `find|grep` loops instead of native search)
+- **Session profile**: results live in the session; optional file `.um.agents/memory/capability-profile.local.md`
+- **Probe, don't install**: installing plugins, editing host config or permissions always goes through the decision panel
+
+---
+
 ## 📁 Project Memory
 
 Each project root can have a `.um.agents/` directory for persisting engineering context:
@@ -185,6 +206,48 @@ Each project root can have a `.um.agents/` directory for persisting engineering 
 
 ---
 
+## 🛠️ Development & Self-Check
+
+Repo layout:
+
+```
+um-skills/
+├── skills/um/                     ← the only skill (canonical = artifact)
+│   ├── SKILL.md                   ← entry router (trigger → profession + prerequisites)
+│   ├── professions/               ← five profession routers
+│   └── references/                ← L0 (7) + L2 (29)
+├── scripts/check-consistency.mjs  ← repo self-check (zero deps, not installed)
+└── docs/                          ← ADRs and archive (human-facing)
+```
+
+Run the self-check before committing rule or doc changes (Node ≥ 20.11):
+
+```bash
+node scripts/check-consistency.mjs   # exit 0 = all checks passed
+```
+
+It runs 8 check classes (plus an input-existence precondition): relative links and heading anchors, table columns, fenced blocks, banned wording (platform tool names / legacy layer names), version surfaces (VERSION / CHANGELOG / index / README badge), token ledger, tree invariants (42 files / L0=7 / L2=29) and deploy-copy drift.
+
+Deploy-copy sync (verification only):
+
+```bash
+robocopy skills\um "$env:USERPROFILE\.agents\skills\um" /MIR   # PowerShell
+cp -r skills/um ~/.agents/skills/                               # POSIX
+```
+
+---
+
+## 🔄 Upgrade Notes
+
+Upgrading from 0.5.x to 0.6.0 is a **breaking change**:
+
+- `skills/um/adapters/**` and `references/environment-routing.md` are removed; the old content is archived under `docs/archive/adapters/` (human reference, never loaded)
+- If you extended the adapters, move to "capability slots + runtime evidence"; adding a host needs one row in `capability-discovery.md` §6
+- Re-copy the deploy directory and delete the old `adapters/` after checking the path: `rm -rf ~/.agents/skills/um/adapters`
+- See [ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md) and [CHANGELOG.md](CHANGELOG.md)
+
+---
+
 ## 📚 Detailed Design
 
 | Document | Content |
@@ -196,6 +259,7 @@ Each project root can have a `.um.agents/` directory for persisting engineering 
 | [umrelease router](skills/um/professions/umrelease.md) | Release skill router |
 | [umreview router](skills/um/professions/umreview.md) | Review skill router |
 | [uma router](skills/um/professions/uma.md) | Analysis skill router |
+| [ADR-006](docs/adr/ADR-006-capability-discovery-over-adapters.md) | Decision record: capability discovery replaces platform adapters |
 | [scripts/check-consistency.mjs](scripts/check-consistency.mjs) | Repo self-check (zero deps): links + anchors / tables / fences / banned words / version / token ledger / tree constants / deploy copy |
 
 ---
