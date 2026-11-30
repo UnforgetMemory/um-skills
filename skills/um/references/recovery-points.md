@@ -16,6 +16,7 @@
 - D1：R1 必做
 - D2：R1 必做；工作区不干净 → R2
 - D3：R1 + 未跟踪内容 R3；目录删除前 R2
+- R2 只是快照：`stash` 后必须 `git stash pop` 并验证 `git status`；中断则按 `git stash list` 恢复
 
 ## 恢复命令表
 

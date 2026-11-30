@@ -6,13 +6,14 @@
 ## 1. 分层速查：每一层只回答一个问题
 
 > 权威七层模型（详见 [modern-architecture.md](modern-architecture.md)）。
+> 本表为速查摘要；与 modern-architecture.md 冲突时以该文件为准。
 > 不确定某个类属于哪一层时，问自己：**「这个类主要回答哪个问题？」**
 > 注：Pipeline 是组件模式（多阶段数据处理，位于 scenario 层内），**不是独立层**，见 [component-roles.md](component-roles.md)。
 
 | 层 | 永远回答的问题 | 负责 | 禁止 |
 |----|--------------|------|------|
 | **app** | 应用如何组装？ | 路由, UI 布局组合, 顶层 DI, 平台生命周期 | 业务逻辑 |
-| **feature** | 用户要完成什么？ | Compose UI, Store, State, Intent | HTTP, JSON, Cookie, SQL |
+| **feature** | 用户要完成什么？ | Compose UI, UI 态, Intent, 交互入口 | HTTP, JSON, Cookie, SQL |
 | **store** | 现在是什么状态？ | StateFlow, 状态转换, UI 通知 | HTTP, 数据库, Provider 逻辑 |
 | **scenario** | 这件事怎么完成？ | 多步骤编排, 异常恢复, 补偿 | UI, 直接网络请求 |
 | **provider** | 怎么和外部平台通信？ | HTTP, Cookie, Token, 签名, 解析 | UI, 页面状态, 业务流程 |
@@ -32,7 +33,7 @@ root
 │   ├── login
 │   ├── library
 │   └── download
-├── providers                 # 外部适配层（每平台一个目录）
+├── providers                 # 外部集成层（每个外部服务一个目录）
 │   ├── bilibili
 │   ├── youtube
 │   ├── webdav
@@ -100,9 +101,9 @@ Compose UI
 | 内容 | 权威来源 | 禁止的替代来源 |
 |------|---------|--------------|
 | 当前任务状态 | GitHub Project | Markdown 手动维护的 TODO |
-| 技术决策 | ADR（`docs/ADR/`） | 口头约定、未记录的 Slack 讨论 |
+| 技术决策 | ADR（`docs/adr/`） | 口头约定、未记录的 Slack 讨论 |
 | 代码事实 | Git（当前分支） | 过时的 `architecture.md` |
-| 架构长期原则 | `docs/architecture/overview.md` | 代码注释中的架构描述 |
+| 架构长期原则 | `ARCHITECTURE.md` | 代码注释中的架构描述 |
 | 版本计划 | GitHub Project Roadmap | `roadmap.md` 中的日期列表 |
 | Bug 跟踪 | GitHub Issue | 聊天记录、邮件 |
 

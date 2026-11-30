@@ -1,5 +1,7 @@
 # CHANGELOG 规范（Keep a Changelog）
 
+> 命令约定：示例按 POSIX 书写；Windows/pwsh 用等价原生命令（读文件用 read 工具、列目录 Get-ChildItem、环境变量 Get-ChildItem Env:）——见 `capability-discovery.md` §0.1
+
 ## 1. 数据收集
 
 ```text
@@ -19,11 +21,14 @@ git diff HEAD --stat
 | `docs` / `style` | `### Changed` 或省略（除非面向用户） |
 | `test` | 省略（除非影响用户可见行为） |
 | `chore` / `build` / `ci` | 省略 |
+| `revert` | `### Fixed`（回滚修复；回滚带来用户可见行为变化时写 `### Changed`） |
 | BREAKING CHANGE（`!` 或 footer） | `### Breaking Changes` |
+
+> 其余小节按需启用：`### Removed`（移除功能）、`### Deprecated`（弃用）、`### Security`（安全修复）。不适用的空小节直接删除，不保留占位。
 
 ## 3. 条目写作规则
 
-- 祈使句、简洁（`add ...` / `fix ...`）
+- 祈使句、简洁（`add ...` / `fix ...`）；条目语言按项目惯例——仓库以中文条目为主时可用中文（与 `conventional-commits.md` §4 语言检测一致）
 - 不写内部 JIRA / Task ID（除非该编号公开）、邮箱、IP、主机名
 - 不写密钥 / 敏感信息（按 [security-audit.md](security-audit.md) 扫描）
 - 只写用户可见或契约级变化；内部重构合并为一行 `### Changed` 概括
@@ -48,6 +53,15 @@ git diff HEAD --stat
 
 ### Changed
 - <重构 / 性能条目>
+
+### Removed
+- <移除的功能或文件条目>
+
+### Deprecated
+- <弃用说明与替代方案>
+
+### Security
+- <安全修复说明>
 
 ## [1.1.0] - 2026-08-08
 

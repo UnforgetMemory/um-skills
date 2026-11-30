@@ -1,15 +1,19 @@
 # 版本检测
 
-## 1. 版本源优先级（按序检测，第一个命中即采用）
+> 命令约定：示例按 POSIX 书写；Windows/pwsh 用等价原生命令（读文件用 read 工具、列目录 Get-ChildItem、环境变量 Get-ChildItem Env:）——见 `capability-discovery.md` §0.1
+
+## 1. 版本源优先级（按序检测，第一个命中即采用；与 `decision-panel.md`「版本源检测」顺序同步）
 
 | 优先级 | 文件 | 字段/格式 | 提取 |
 |---|---|---|---|
-| 1 | `package.json` | `"version": "x.y.z"` | `grep -m1 '"version"' package.json \| sed -E 's/.*"version"[: ]*"([^"]+)".*/\1/'` |
+| 1 | `package.json` | `"version": "x.y.z"` | `node -p "require('./package.json').version"`；无 node → `grep -m1 '"version"' package.json` 并人工确认首个命中是顶层字段（可能误命中依赖段） |
 | 2 | `pyproject.toml` | `[project]` `version = "x.y.z"` | `grep -m1 '^version' pyproject.toml \| sed -E 's/.*= *"([^"]+)".*/\1/'` |
 | 3 | `Cargo.toml` | `[package]` `version = "x.y.z"` | `grep -m1 '^version' Cargo.toml \| sed -E 's/.*= *"([^"]+)".*/\1/'` |
-| 4 | `build.gradle` / `build.gradle.kts` | `version = 'x.y.z'` | `grep -E '^version\s*=' build.gradle* \| head -1 \| sed -E "s/.*['\"]([^'\"]+)['\"].*/\\1/"` |
+| 4 | `build.gradle` / `build.gradle.kts` | `version = 'x.y.z'` | `grep -E '^version\s*=' build.gradle* \| head -1 \| sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/"` |
+| 4b | `gradle.properties` | `version=x.y.z` | `grep -m1 '^version=' gradle.properties`（Gradle 项目常把版本放这里；4 与 4b 同时命中且值不同 → 询问用户） |
 | 5 | `pubspec.yaml` | `version: x.y.z` | `grep -m1 '^version:' pubspec.yaml \| sed -E 's/.*: *([^ ]+).*/\1/'` |
-| 6 | `VERSION`（裸文件） | `x.y.z` | `cat VERSION \| tr -d '\n'` |
+| 6 | `VERSION`（裸文件） | `x.y.z` | 用 read 工具读取 VERSION（去尾换行） |
+| 7 | 最近 git tag | `vX.Y.Z` | `git describe --tags --abbrev=0`（无 tag / 无法解析 → 视为无版本源，转 §4） |
 
 - 多个版本文件同时命中 → **询问用户哪个是权威版本源**，禁止自行挑选
 

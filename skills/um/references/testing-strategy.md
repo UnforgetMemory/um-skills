@@ -4,10 +4,12 @@
 
 ```
           UI Test        10%
-        Store Test       20%
-     Scenario Test       40%
-      Provider Test      30%
+     Scenario Test       20%
+        Store Test       30%
+      Provider Test      40%
 ```
+
+> 目标分布：可按项目调整，非硬性阈值；判据是外部依赖与业务逻辑的覆盖是否充分，不是百分比达标。
 
 禁止：从 Provider API 测试直接跳到 UI 测试（跳过中间层）。
 
@@ -20,14 +22,16 @@
 - 隔离外部依赖
 
 ### Fixture
+
 - 将**真实响应**保存为测试数据
-- ```
-  fixtures/
-    bilibili/
-      login-request.json
-      login-response.json
-      login-error-case.json
-  ```
+
+```
+fixtures/
+  bilibili/
+    login-request.json
+    login-response.json
+    login-error-case.json
+```
 
 ### Contract Test（契约测试）
 - 保证 Provider 符合**内部领域契约**（接口定义）
@@ -46,3 +50,19 @@
 - 部署后自动触发
 - 验证核心 API 路径可用性
 - 端到端认证流程验证
+
+## 规则库 / 文档类变更验证
+
+无被测代码的变更（规则库、skill、文档）按本节验证，五项全部通过才算验证完成：
+
+| # | 检查 | 动作 | 通过判据 |
+|---|------|------|---------|
+| 1 | 链接与引用存在性 | 抽出 Markdown 链接与 `read references/X.md` 类引用 → 逐个 `Test-Path`（区分大小写） | 全部可解析；历史/归档引用显式标为允许项 |
+| 2 | 命令示例可执行性 | 文档内 shell 命令在目标 OS/shell 实跑或 dry-run，记录退出码 | 退出码符合预期；不可执行的示例标「示意」 |
+| 3 | 部署副本一致性 | `robocopy /MIR` / `diff -r` 源技能目录 ↔ 部署副本（换行归一化后比对） | 逐文件一致，无缺失/多余 |
+| 4 | 尺寸/数字一致性 | 重测字符数、文件数、层数等；多处同值（`VERSION` / `CHANGELOG` / 硬编码索引）核对 | 所有数字可复核，多处同值一致 |
+| 5 | 结构 | 表格分隔行列数一致、代码围栏成对、无占位符残留 | 渲染完整、无断裂 |
+
+- 判据：umpp P5 对纯规则库 = 本节五项全部通过 → PASS；任一项失败 = FAIL，禁止以「只是文档」豁免。
+- 证据：每项附命令与关键输出（文件:行 / 退出码 / 比对结果）。
+- 一键自检（仓库根）：`node scripts/check-consistency.mjs` —— 覆盖第 1/3/4/5 项 + 禁词扫描 + 版本三处同值 + 树常量 + 部署副本漂移；退出码 0 且输出 `all checks passed` 才算通过，第 2 项（命令示例）仍需人工实跑。

@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted（2026-09-04）
+Accepted（2026-09-04；其引用的 L0 `environment-routing.md` 与 L3 adapters 已由 [ADR-006](ADR-006-capability-discovery-over-adapters.md) 取代，复用关系改指 `capability-discovery.md`）
 
 ## Context
 

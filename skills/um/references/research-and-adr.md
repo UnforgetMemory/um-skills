@@ -8,6 +8,8 @@
 Research → Experiment → Decision → ADR → Implementation
 ```
 
+> 无 Issue 系统的项目：研究记录写入 `.um.agents/memory/research.local.md`（一行一结论，含来源与日期）。
+
 ### 调研阶段
 - 收集官方文档、官方仓库、标准/规范
 - 构建实验性 PoC（原型验证）
@@ -42,11 +44,15 @@ ADR-004  Why Provider Architecture
 
 ### ADR 模板
 
+文件名：`docs/adr/ADR-{NNN}-{kebab-title}.md`（NNN 三位数字，标题小写连字符，如 `ADR-006-capability-discovery-over-adapters.md`）
+
 ```
 # ADR-{NNN}: {Title}
 
 ## Status
-[Proposed | Accepted | Deprecated | Superseded]
+Accepted（YYYY-MM-DD，…）    # 状态取值：Proposed | Accepted | Deprecated | Superseded
+Supersedes: ADR-{NNN}（无则写 —）
+Superseded by: ADR-{NNN}（无则写 —）
 
 ## Context
 Why is this decision being made?

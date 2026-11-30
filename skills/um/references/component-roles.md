@@ -53,6 +53,8 @@ PlayerStore
 
 **定义**：多阶段数据处理流水线。
 
+> 权威定义见本文件；`architecture-principles.md` 中的 Pipeline 说明仅为速查。
+
 **适用于**：
 - AI 推理链路
 - 字幕提取/识别/翻译/渲染
@@ -66,9 +68,9 @@ PlayerStore
 
 **示例**：`SubtitlePipeline: Extract → Recognize → Translate → Render`
 
-## Provider — 外部世界适配层
+## Provider — 外部服务集成层
 
-**定义**：外部世界适配层。
+**定义**：外部服务集成层。
 
 **负责**：
 - HTTP/gRPC 通信
@@ -124,7 +126,7 @@ PlayerEngine (interface)
 Store    = 当前状态（Current State）
 Scenario = 业务流程（Business Flow）
 Pipeline = 数据流水线（Data Pipeline）— scenario 层内的组件模式
-Provider = 外部平台（External World）
+Provider = 外部服务（External Services）
 Engine   = 平台能力（Platform Capability）
 Library  = 通用基础能力（Reusable Capability）
 ```

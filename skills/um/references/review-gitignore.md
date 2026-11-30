@@ -4,6 +4,8 @@
 
 对**非源代码产物**实现完整的目录/文件级覆盖：构建输出、缓存、环境、IDE、OS、本地数据。
 
+> 本文件是 gitignore 分类与审计的唯一事实来源；其他规范（如 `project-management.md`）只引用不复述。
+
 ## 优先级规则（硬性）
 
 1. **目录级优先**：`build/` `dist/` `node_modules/` `.cache/` `target/` `__pycache__/` —— 忽略整个目录

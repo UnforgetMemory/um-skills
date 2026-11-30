@@ -19,6 +19,7 @@
 .dsh/           项目级 DSH 配置
 .codex/ .cursor/ .vscode/ .idea/
                 IDE/工具配置（工具自身管理）
+.<tool>/        其他 agent/IDE 的 runtime/config 目录（工具自身管理；本类豁免须已 gitignore，否则提示补规则）
 .localref/      本地参考材料
 node_modules/ dist/ build/ 等构建产物（gitignore 即可）
 ```
@@ -49,13 +50,17 @@ node_modules/ dist/ build/ 等构建产物（gitignore 即可）
 
 ```markdown
 # 产物迁移决策记忆（本地）
-<!-- pattern|action|date | note -->
-.omo/|skip|2026-08-14 | tool-owned
-.vscode/|skip|2026-08-14 | IDE config
-.env|warn|2026-08-14 | contains secrets
+<!--
+createdAt: YYYY-MM-DD HH:mm:ss +08:00 (来源)
+updatedAt: YYYY-MM-DD HH:mm:ss +08:00 (来源)
+-->
+<!-- pattern|action|date|note -->
+.omo/|skip|2026-08-14|tool-owned
+.vscode/|skip|2026-08-14|IDE config
+.env|warn|2026-08-14|contains secrets
 ```
 
-- 格式：`pattern|action|date`（action: migrate / skip / warn）
+- 格式：`pattern|action|date|note`（action: migrate / skip / warn；note 必填，≤20 字符）；模板与示例同构，时间戳按 `project-memory.md` 规范
 - 每行 <60 字符，整个文件 <500 字符
 - 命中记忆 → 直接执行，**零询问零 token 浪费**
 - 记忆 append-only，**新行覆盖旧行（后写优先）**——决策错误时追加新决策修正，不删旧行

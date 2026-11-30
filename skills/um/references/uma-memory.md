@@ -23,7 +23,7 @@ uma/
 ```
 - 全部 `.local.md`：个人分析缓存，不 sync（.gitignore 已含 memory/）
 - 需团队共享的结论 → 按 project-memory.md 分级规则晋升 constraints/（人工确认）
-- 门禁豁免：本区位于 gitignore 内，写操作免 prohibitions.md 门禁 D0-D3 分级；删除记忆页仍须人工确认
+- 门禁与写入：记忆写入按 `project-memory.md`「分级规则」的记忆域条款执行（D1 覆盖写：先 read；免门禁 E 的无版本保护判定）；删除记忆页仍须人工确认。本文不复述门禁规则
 - 局限（显式承认）：页面是 agent-local 历史点；跨会话/跨 agent 锁不生效，
   仅靠 gitRef 漂移检测兜底；跨 agent 共享知识只能走 constraints/ 晋升
 
@@ -52,7 +52,7 @@ regionPaths: <path1> <path2>     ← 本页覆盖的路径集合
 - 写前：独占创建 `locks/<region>.lock`（内容：owner + 获取时间锚点）；创建失败 = 已锁
 - 已锁：放弃本轮写入并上报冲突（禁止等待/强写/覆盖他人页）
 - 写完：立即删除锁文件
-- 陈旧锁（创建时间 > 30 分钟）：检查 owner 存活（subagent 状态）→ 确认死亡才可接管
+- 陈旧锁（创建时间 > 30 分钟）：检查 owner 是否仍在执行（按能力档案「子代理」槽位）→ 确认已终止才可接管
 - subagent 分派：区域两两不相交；每个 subagent 只写自己区域的页，index 由主 agent 汇总写
 
 ## 6. 八爪鱼纪律（变更感知的按需刷新 · 准实时 · 不乱动）

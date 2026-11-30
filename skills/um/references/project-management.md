@@ -13,7 +13,7 @@
 | 内容 | 工具 | Markdown 的角色 |
 |---------|------|-----------------|
 | 当前任务 | GitHub Project / Linear | 存放**当初为何这样规划**，而非任务清单 |
-| 技术决策 | ADR（`docs/ADR/`） | ADR 就是 Markdown——合法，决策必须持久化 |
+| 技术决策 | ADR（`docs/adr/`） | ADR 就是 Markdown——合法，决策必须持久化 |
 | 代码事实 | Git | Markdown 不跟踪代码状态 |
 | 架构原则 | `docs/architecture/overview.md` | 回答**为何这样设计**，而非当前模块长什么样 |
 
@@ -47,11 +47,13 @@ Tasks:
 - Subtitle integration
 ```
 
-## 状态流转
+## 状态流转（仅限项目跟踪器）
 
-禁止：`Todo → Doing → Done`（过于简单；掩盖真实进度）。
+**Scope**：本节只约束项目跟踪器（GitHub Project / Linear 等）。会话内的原生计划清单（`capability-discovery.md`「计划与清单」槽位）不受本节约束——它是单轮执行清单，不是团队进度权威。
 
-必需：
+禁止（跟踪器内）：`Todo → Doing → Done`（过于简单；掩盖真实进度）。
+
+跟踪器内必需：
 ```
 Backlog → Ready → Implementing → Review → Verified → Done
 ```
@@ -78,7 +80,7 @@ Code → Test → Review → Documentation → Verification
 | 内容 | 权威来源 | 说明 |
 |---------|----------------------|------|
 | 当前任务 | GitHub Project | 唯一进度权威 |
-| 技术决策 | ADR（`docs/ADR/`） | 决策不得散落 |
+| 技术决策 | ADR（`docs/adr/`） | 决策不得散落 |
 | 代码状态 | Git | 代码事实只在仓库中 |
 | 架构原则 | `docs/architecture/overview.md` | 长期有效；不为短期实现而弯曲 |
 | 版本计划 | GitHub Project Roadmap | Markdown 不维护日期级计划 |
@@ -86,17 +88,7 @@ Code → Test → Review → Documentation → Verification
 
 > **一个事实，一个来源。同一信息出现在两个地方 = 至少有一处是错的。**
 
-## .gitignore 分类（必须覆盖）
+## .gitignore 分类
 
-```
-1. Editor/IDE:        .idea/  .vscode/  *.iml  .DS_Store  Thumbs.db
-2. Build output:      build/  out/  target/  *.class  *.jar
-3. Dependency cache:  .gradle/  node_modules/  .kotlin/
-4. Local config:      local.properties  .env  *.local
-5. Agent/tool runtime: .omo/run-continuation/  *.swp  *.swo
-```
-
-评审纪律：
-- gitignore 评审环节必须逐条检查以上每个类别
-- **优先目录级忽略**，而非大量文件级规则
-- 禁止：源代码被意外忽略；构建产物被提交进 Git
+- 唯一事实来源：`review-gitignore.md`（分类清单、优先级与审计步骤在该文件维护，本文不复述）
+- 本文只保留纪律：评审必须逐类检查；**优先目录级忽略**而非大量文件级规则；禁止源代码被意外忽略、禁止构建产物入库
